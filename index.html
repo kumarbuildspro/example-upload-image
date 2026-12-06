@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,10 +6,14 @@
 
     <title>KumarBuildsPro</title>
 
-    <!-- Website Favicon -->
-    <link rel="icon" type="image/jpeg" href="./leaf.jpg">
-    <link rel="apple-touch-icon" href="./leaf.jpg">
+    <!-- Website Icons -->
+    <link rel="icon" href="./leaf.jpg">
+    <link rel="apple-touch-icon" href="./icon-192.png">
 
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="./manifest.json">
+
+    <!-- SEO & Theme -->
     <meta name="theme-color" content="#191D23">
     <meta name="description" content="Welcome to KumarBuildsPro - Explore My Creative Digital World.">
 
@@ -54,7 +57,7 @@
             line-height: 1.6;
         }
 
-        /* Main Image Card */
+        /* Main Card */
 
         .container {
             width: 100%;
@@ -97,6 +100,25 @@
             font-size: 14px;
         }
 
+        /* Install Button */
+
+        #installBtn {
+            display: none;
+            margin: 25px auto 0;
+            padding: 13px 25px;
+            border: none;
+            border-radius: 10px;
+            background: #191D23;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #installBtn:hover {
+            background: #303747;
+        }
+
         /* Bottom Text */
 
         .bottom-text {
@@ -109,7 +131,6 @@
         /* Mobile Responsive */
 
         @media (max-width: 600px) {
-
             body {
                 gap: 28px;
                 padding: 45px 16px;
@@ -141,7 +162,6 @@
                 font-size: 12px;
             }
         }
-
     </style>
 </head>
 
@@ -150,15 +170,9 @@
     <!-- Top Heading -->
 
     <div class="heading">
-
         <h1>Welcome to KumarBuildsPro</h1>
-
-        <p>
-            Explore My Creative Digital World
-        </p>
-
+        <p>Explore My Creative Digital World</p>
     </div>
-
 
     <!-- Main Image Card -->
 
@@ -177,39 +191,86 @@
             Please check the image file.
         </p>
 
+        <!-- Install App Button -->
+
+        <button id="installBtn">
+            Install KumarBuildsPro
+        </button>
+
         <footer>
             Created with HTML & CSS
         </footer>
 
     </div>
 
-
     <!-- Bottom Text -->
 
     <div class="bottom-text">
-
-        <p>
-            Think Big. Create More. Keep Learning.
-        </p>
-
+        <p>Think Big. Create More. Keep Learning.</p>
     </div>
-
 
     <!-- JavaScript -->
 
     <script>
 
-        const image = document.getElementById("myImage");
+        // Image Error Handling
 
+        const image = document.getElementById("myImage");
         const error = document.getElementById("error");
 
         image.onerror = function() {
-
             image.style.display = "none";
-
             error.style.display = "block";
-
         };
+
+
+        // Service Worker Registration
+
+        if ("serviceWorker" in navigator) {
+
+            window.addEventListener("load", () => {
+
+                navigator.serviceWorker.register("./sw.js")
+                    .then(() => console.log("PWA Ready"))
+                    .catch(err => console.log("PWA Error:", err));
+
+            });
+
+        }
+
+
+        // App Installation
+
+        let installPrompt;
+        const installBtn = document.getElementById("installBtn");
+
+        window.addEventListener("beforeinstallprompt", event => {
+
+            event.preventDefault();
+
+            installPrompt = event;
+            installBtn.style.display = "block";
+
+        });
+
+        installBtn.addEventListener("click", async () => {
+
+            if (!installPrompt) return;
+
+            installPrompt.prompt();
+
+            await installPrompt.userChoice;
+
+            installPrompt = null;
+            installBtn.style.display = "none";
+
+        });
+
+        // Hide Button When Already Installed
+
+        if (window.matchMedia("(display-mode: standalone)").matches) {
+            installBtn.style.display = "none";
+        }
 
     </script>
 
